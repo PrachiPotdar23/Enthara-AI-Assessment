@@ -5,12 +5,15 @@ async function request(path, options = {}) {
     headers: { 'Content-Type': 'application/json' },
     ...options,
   })
+  const payload = await response.json().catch(() => ({}))
+
   if (!response.ok) {
-    const payload = await response.json().catch(() => ({}))
-    console.error('API error', payload)
-    return null
+    const errorMessage = payload.detail || payload.error || payload.message || JSON.stringify(payload) || 'Unknown API error'
+    console.error('API error', errorMessage, payload)
+    throw new Error(errorMessage)
   }
-  return response.json()
+
+  return payload
 }
 
 export const fetchProducts = () => request('/products')
